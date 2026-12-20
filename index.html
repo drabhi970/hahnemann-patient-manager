@@ -25,11 +25,13 @@
 <div class="full"><label>Detailed case history / विस्तृत केस हिस्ट्री</label><textarea id="history" placeholder="Duration, location, sensation, modalities, associated symptoms..."></textarea></div>
 <div class="full"><label>Physical & mental generals / शारीरिक एवं मानसिक लक्षण</label><textarea id="generals" placeholder="Appetite, thirst, sleep, thermal preference, mood..."></textarea></div>
 <div class="full"><label>Past & family history / पुरानी एवं पारिवारिक हिस्ट्री</label><textarea id="past"></textarea></div><div class="full"><label>Investigations / जांच रिपोर्ट</label><textarea id="investigations"></textarea></div>
-<div class="full"><label>Doctor's assessment / डॉक्टर की टिप्पणी</label><textarea id="assessment"></textarea></div><div><label>Prescription / दवा</label><textarea id="medicine"></textarea></div><div><label>Next follow-up / अगली तारीख</label><input id="followup" type="date"></div></div>
+<div class="full"><label>Doctor's assessment / डॉक्टर की टिप्पणी</label><textarea id="assessment"></textarea></div><div><label>Prescription / दवा</label><textarea id="medicine"></textarea></div><div><label>Next follow-up / अगली तारीख</label><input id="followup" type="date"></div>
+<div class="full"><label>Patient photo / मरीज की फोटो (optional, max 2 MB)</label><input id="photoFile" type="file" accept="image/*"><div id="photoPreview"></div></div>
+<div class="full"><label>Medical reports / जांच रिपोर्ट (PDF or image, max 3 MB each)</label><input id="reportFiles" type="file" accept="application/pdf,image/*" multiple><div id="reportPreview" class="muted"></div></div></div>
 <div class="row"><button class="primary" type="submit">Save record / सेव करें</button><button type="button" onclick="resetForm()">Clear / साफ करें</button></div><p id="saveMsg" class="muted"></p></form></div></section>
 <section id="records" class="view hidden"><div class="card"><h2>Patient records / मरीज रिकॉर्ड</h2><input id="search" placeholder="Search name, ID or mobile..."><div id="list"></div></div><div id="detail" class="card hidden"></div></section>
 <section id="backup" class="view hidden"><div class="card"><h2>Encrypted backup / सुरक्षित बैकअप</h2><p class="muted">Backup contents are encrypted using your Doctor PIN.</p><div class="row"><button class="primary" id="export">Download encrypted backup</button><label for="restore" style="padding:11px;background:#e3eeeb;border-radius:9px">Restore backup</label><input id="restore" type="file" accept=".json,application/json" class="hidden"></div><p id="backupMsg" class="muted"></p><hr><button class="danger" id="lock">Lock app</button></div></section>
-</div><p class="muted" style="text-align:center">Version 2.0 · Local encrypted storage</p></main>
+</div><p class="muted" style="text-align:center">Version 3.0 · Local encrypted storage + attachments + visit history</p></main>
 <script>
 const DB='hhod_secure_v2',STORE='records',META='meta';let db,key,patients=[];
 const te=new TextEncoder(),td=new TextDecoder();
