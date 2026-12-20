@@ -1,27 +1,19 @@
-# Hahnemann Homoeo Dawakhana PWA — Version 1.0
+Hahnemann Homoeo Dawakhana PWA — Version 2.0
 
-## Included
-- Mobile-first patient registration
-- Patient ID generation (HD-00001...)
-- Patient search by name, ID or mobile
-- Case history, doctor's observations, prescription and follow-up date
-- Print / Save as PDF
-- JSON backup and restore
-- Hindi/English interface toggle
-- Offline app shell through service worker
+BEFORE INSTALLING:
+1. You already downloaded your Version 1 backup. Keep it unchanged and safe.
+2. V2 uses a new separate local database. It will NOT automatically import V1 records or V1 backup.
+3. This means your test record remains in the old V1 database, and the new V2 starts with an empty encrypted database. Keep the V1 site/backup until you have intentionally migrated any needed data.
+4. Upload/replace index.html, manifest.webmanifest, sw.js and icon.svg in the GitHub repository, then commit.
+5. Open the HTTPS site, refresh. If an old version appears, close the app and reopen it. Avoid clearing all site data.
+6. On first launch, create a Doctor PIN of at least 8 characters. The PIN is not stored.
+7. Use Backup to download encrypted JSON. Restore records using the PIN that was used to create the backup.
 
-## Deploy on GitHub Pages
-1. Create a new GitHub repository (recommended private only if your plan supports Pages for private repos; otherwise understand that app files are public).
-2. Upload the four files in this folder to the repository root.
-3. In Settings → Pages, choose Deploy from a branch, select `main` and `/ (root)`, then Save.
-4. Open the HTTPS Pages URL in Chrome on Android.
-5. Chrome menu (⋮) → Install app / Add to Home screen.
-
-## Important patient privacy notes
-- Patient records are stored in IndexedDB in the browser on the current device.
-- This starter version does not encrypt records, provide staff accounts, cloud sync, or audit logs.
-- Do not enter real patient data until a proper security review, encryption, device access controls, consent process, and backup/restore test are completed.
-- Keep the phone protected with a strong screen lock. Do not use a shared/public device.
-- Export backups are unencrypted JSON and must be stored securely.
-- Browser storage can be cleared by the user, browser, or operating system. Export backups regularly.
-- Use a private GitHub repository where possible, but note that GitHub Pages website content is publicly served in many configurations. Never put patient data in the repository.
+SECURITY:
+- Uses Web Crypto AES-GCM encryption with PBKDF2 key derivation (310,000 iterations).
+- Records are stored locally in the browser IndexedDB; nothing is sent to GitHub or a server.
+- Forgotten PIN means records cannot be decrypted. Keep it safe.
+- This is a starter app, not a certified clinical records system or completed security audit. PIN lock does not protect against compromised devices, malware, or someone with developer access to the browser.
+- Backups are encrypted but still sensitive. Store them securely and test restore.
+- No attachments, automatic reminders, staff accounts, or audit trail in this version.
+- Do not enter real patient data until you have tested the app and reviewed applicable privacy/legal requirements.
