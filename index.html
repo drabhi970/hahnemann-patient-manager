@@ -35,7 +35,7 @@
 <script>
 const DB='hhod_secure_v2',STORE='records',META='meta';let db,key,patients=[];
 const te=new TextEncoder(),td=new TextDecoder();
-const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+function b64(buffer){const bytes=new Uint8Array(buffer);let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk){binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));}return btoa(binary);}
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE,{keyPath:'id'});r.result.createObjectStore(META,{keyPath:'key'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 function meta(k){return new Promise((ok,no)=>{let r=db.transaction(META).objectStore(META).get(k);r.onsuccess=()=>ok(r.result?.value);r.onerror=()=>no(r.error)})}
@@ -62,7 +62,24 @@ function readAttachment(file,maxBytes){return new Promise((resolve,reject)=>{if(
 document.getElementById('photoFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{pendingPhoto=await readAttachment(f,2*1024*1024);document.getElementById('photoPreview').innerHTML=`<img class="photo" src="${pendingPhoto.data}" alt="Photo preview">`;}catch{alert('Photo must be 2 MB or smaller.');e.target.value='';}};
 document.getElementById('reportFiles').onchange=async e=>{try{for(const f of e.target.files)pendingReports.push(await readAttachment(f,3*1024*1024));document.getElementById('reportPreview').textContent=pendingReports.map(x=>x.name).join(', ');}catch{alert('Each report must be 3 MB or smaller.');e.target.value='';}};
 
-document.getElementById('patientForm').onsubmit=async e=>{e.preventDefault();let old=patients.find(p=>p.id===val('editId'));let p={id:old?.id||nextId(),name:val('name'),age:val('age'),gender:val('gender'),phone:val('phone'),address:val('address'),complaint:val('complaint'),history:val('history'),generals:val('generals'),past:val('past'),investigations:val('investigations'),assessment:val('assessment'),medicine:val('medicine'),followup:val('followup'),photo:pendingPhoto||old?.photo||null,reports:[...(old?.reports||[]),...pendingReports],visits:old?.visits||[],createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};await putRaw(await encrypt(p));await refresh();resetForm();openView('records');document.getElementById('saveMsg').textContent='Record encrypted and saved on this device.'};
+document.getElementById('patientForm').onsubmit=async e=>{
+e.preventDefault();
+const msg=document.getElementById('saveMsg');
+msg.textContent='Saving encrypted record...';
+try{
+ const old=patients.find(p=>p.id===val('editId'));
+ const p={id:old?.id||nextId(),name:val('name'),age:val('age'),gender:val('gender'),phone:val('phone'),address:val('address'),complaint:val('complaint'),history:val('history'),generals:val('generals'),past:val('past'),investigations:val('investigations'),assessment:val('assessment'),medicine:val('medicine'),followup:val('followup'),photo:pendingPhoto||old?.photo||null,reports:[...(old?.reports||[]),...pendingReports],visits:old?.visits||[],createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
+ await putRaw(await encrypt(p));
+ await refresh();
+ resetForm();
+ openView('records');
+ msg.textContent='Record encrypted and saved on this device.';
+}catch(err){
+ console.error(err);
+ msg.textContent='Save failed: '+(err?.message||'Storage or encryption error')+'. Try smaller attachments and check device storage.';
+ alert('Patient record could not be saved. '+(err?.message||'Please try a smaller attachment.'));
+}
+};
 function resetForm(){document.getElementById('patientForm').reset();document.getElementById('editId').value='';pendingPhoto=null;pendingReports=[];document.getElementById('photoPreview').innerHTML='';document.getElementById('reportPreview').textContent=''}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){document.getElementById('count').textContent=patients.length;document.getElementById('recent').innerHTML=patients.slice(0,5).map(p=>`<div class="item"><div><strong>${esc(p.name)}</strong><span class="muted">${esc(p.id)}</span></div><button onclick="showDetail('${p.id}')">Open</button></div>`).join('')||'No patients yet.';renderList()}
