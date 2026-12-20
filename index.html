@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#155e55">
+<meta name="description" content="Offline-first patient case management for Hahnemann Homoeo Dawakhana">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Hahnemann Homoeo Dawakhana | Patient Records</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172b29;background:#f3f7f6}
+*{box-sizing:border-box}body{margin:0}header{background:#155e55;color:white;padding:18px 16px;position:sticky;top:0;z-index:2}
+h1{font-size:19px;margin:0 0 4px}header p{margin:0;font-size:12px;opacity:.85}
+main{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;overflow:auto;margin:4px 0 14px}
+button,.tab{border:0;border-radius:10px;padding:11px 14px;background:#e1ece9;color:#164d45;font-weight:650;cursor:pointer}
+button.primary{background:#155e55;color:white}button.danger{background:#fee8e5;color:#9a2c22}
+.tab.active{background:#155e55;color:white}.panel,.stat{background:white;border:1px solid #dce8e5;border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #163b3210}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbdad6;border-radius:9px;background:white;font:inherit;color:#172b29}
+textarea{min-height:78px;resize:vertical}.field{margin-bottom:11px}.full{grid-column:1/-1}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.muted{color:#637672;font-size:12px}.patient{padding:12px;border:1px solid #e0eae7;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.patient strong{display:block}.pill{font-size:11px;background:#e8f3f0;padding:4px 8px;border-radius:20px}
+.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat b{font-size:24px;display:block}.notice{background:#fff6dc;border:1px solid #ead99d;padding:11px;border-radius:10px;font-size:12px;margin:12px 0}
+hr{border:0;border-top:1px solid #e4ece9;margin:14px 0}.empty{padding:22px;text-align:center;color:#637672}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.patient{align-items:flex-start}.patient button{padding:8px}}
+</style>
+</head>
+<body>
+<header><h1>Hahnemann Homoeo Dawakhana</h1><p id="subtitle">Digital Patient Case Management · Offline-first</p></header>
+<main>
+<div class="notice"><b>Privacy:</b> Records are stored in this browser on this device only. They are not uploaded to a server. Use a screen lock and make regular backups. This first version does not encrypt records.</div>
+<div class="stats">
+ <div class="stat"><span class="muted" data-en="Total patients" data-hi="कुल मरीज">Total patients</span><b id="totalCount">0</b></div>
+ <div class="stat"><span class="muted" data-en="Follow-ups due today" data-hi="आज के फॉलो-अप">Follow-ups due today</span><b id="dueCount">0</b></div>
+</div>
+<nav class="tabs">
+ <button class="tab active" data-tab="home" data-en="Dashboard" data-hi="डैशबोर्ड">Dashboard</button>
+ <button class="tab" data-tab="add" data-en="New patient" data-hi="नया मरीज">New patient</button>
+ <button class="tab" data-tab="records" data-en="Patient records" data-hi="मरीज रिकॉर्ड">Patient records</button>
+ <button class="tab" data-tab="backup" data-en="Backup" data-hi="बैकअप">Backup</button>
+</nav>
+
+<section id="home" class="view">
+ <div class="panel"><h2 data-en="Quick actions" data-hi="त्वरित विकल्प">Quick actions</h2>
+ <div class="actions"><button class="primary" onclick="showTab('add')" data-en="+ Register patient" data-hi="+ मरीज दर्ज करें">+ Register patient</button><button onclick="showTab('records')" data-en="Search records" data-hi="रिकॉर्ड खोजें">Search records</button></div>
+ </div>
+ <div class="panel"><h2 data-en="Recent patients" data-hi="हाल के मरीज">Recent patients</h2><div id="recentList"></div></div>
+</section>
+
+<section id="add" class="view hidden">
+ <div class="panel"><h2 id="formTitle" data-en="New patient registration" data-hi="नया मरीज पंजीकरण">New patient registration</h2>
+ <form id="patientForm">
+ <input type="hidden" id="editId">
+ <div class="grid">
+  <div class="field"><label for="name" data-en="Patient name *" data-hi="मरीज का नाम *">Patient name *</label><input id="name" required autocomplete="name"></div>
+  <div class="field"><label for="age" data-en="Age" data-hi="उम्र">Age</label><input id="age" type="number" min="0" max="125"></div>
+  <div class="field"><label for="gender" data-en="Gender" data-hi="लिंग">Gender</label><select id="gender"><option>Not specified</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+  <div class="field"><label for="phone" data-en="Mobile number" data-hi="मोबाइल नंबर">Mobile number</label><input id="phone" type="tel" inputmode="numeric"></div>
+  <div class="field full"><label for="address" data-en="Address" data-hi="पता">Address</label><input id="address"></div>
+  <div class="field full"><label for="complaint" data-en="Chief complaint / मुख्य शिकायत" data-hi="मुख्य शिकायत">Chief complaint / मुख्य शिकायत</label><textarea id="complaint"></textarea></div>
+  <div class="field full"><label for="history" data-en="Case history / केस हिस्ट्री" data-hi="केस हिस्ट्री">Case history / केस हिस्ट्री</label><textarea id="history" placeholder="Symptoms, duration, location, sensation, modalities, associated symptoms..."></textarea></div>
+  <div class="field full"><label for="generals" data-en="Physical & mental generals" data-hi="शारीरिक एवं मानसिक सामान्य लक्षण">Physical & mental generals</label><textarea id="generals" placeholder="Appetite, thirst, sleep, thermal preference, mood..."></textarea></div>
+  <div class="field full"><label for="past" data-en="Past / family history" data-hi="पुरानी बीमारी / पारिवारिक इतिहास">Past / family history</label><textarea id="past"></textarea></div>
+  <div class="field full"><label for="investigations" data-en="Investigations / reports" data-hi="जांच / रिपोर्ट">Investigations / reports</label><textarea id="investigations"></textarea></div>
+  <div class="field full"><label for="assessment" data-en="Doctor's assessment / observations" data-hi="डॉक्टर की टिप्पणी / आकलन">Doctor's assessment / observations</label><textarea id="assessment"></textarea></div>
+  <div class="field"><label for="medicine" data-en="Prescription / medicine" data-hi="प्रिस्क्रिप्शन / दवा">Prescription / medicine</label><textarea id="medicine"></textarea></div>
+  <div class="field"><label for="followup" data-en="Next follow-up date" data-hi="अगली फॉलो-अप तारीख">Next follow-up date</label><input id="followup" type="date"></div>
+ </div>
+ <div class="actions"><button class="primary" type="submit" data-en="Save patient record" data-hi="मरीज का रिकॉर्ड सेव करें">Save patient record</button><button type="button" onclick="resetForm()" data-en="Clear" data-hi="साफ करें">Clear</button></div>
+ <p class="muted" id="formMessage" aria-live="polite"></p>
+ </form></div>
+</section>
+
+<section id="records" class="view hidden">
+ <div class="panel"><h2 data-en="Find a patient" data-hi="मरीज खोजें">Find a patient</h2><input id="search" placeholder="Search name, ID or mobile..." data-en-placeholder="Search name, ID or mobile..." data-hi-placeholder="नाम, आईडी या मोबाइल खोजें..."><div id="patientList"></div></div>
+ <div class="panel hidden" id="detailPanel"><div id="patientDetail"></div></div>
+</section>
+
+<section id="backup" class="view hidden">
+ <div class="panel"><h2 data-en="Backup & restore" data-hi="बैकअप और रिस्टोर">Backup & restore</h2>
+ <p class="muted">Export a copy regularly and keep it in a secure location. Backup files contain sensitive patient information.</p>
+ <div class="actions"><button class="primary" id="exportBtn" data-en="Download backup (JSON)" data-hi="बैकअप डाउनलोड करें (JSON)">Download backup (JSON)</button><label class="tab" for="importFile" style="display:inline-block"> <span data-en="Restore backup" data-hi="बैकअप रिस्टोर करें">Restore backup</span></label><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+ <p class="muted" id="backupMessage" aria-live="polite"></p><hr>
+ <h2 data-en="Data handling" data-hi="डेटा प्रबंधन">Data handling</h2>
+ <p class="muted">Do not use a shared/public phone. Do not clear browser storage. This version has no cloud sync, staff accounts, file attachments, or encryption.</p>
+ </div>
+</section>
+<p class="muted" style="text-align:center;padding:10px">Version 1.0 · Local device storage · Not a substitute for clinical judgement</p>
+</main>
+<script>
+const DB_NAME='hahnemann_case_db', STORE='patients'; let db; let lang='en'; let patients=[];
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{const d=r.result;const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('createdAt','createdAt')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function allPatients(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly');const r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.updatedAt-a.updatedAt));r.onerror=()=>reject(r.error)})}
+function putPatient(p){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(p);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function deletePatient(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tr(en,hi){return lang==='hi'?hi:en}
+function showTab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==id));document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='records')renderList();if(id==='home')renderHome()}
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function setLanguage(l){lang=l;document.documentElement.lang=l;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[l]);document.querySelectorAll('[data-en-placeholder]').forEach(el=>el.placeholder=el.dataset[l+'Placeholder']);document.getElementById('langBtn')?.remove();renderHome();renderList()}
+function languageToggle(){const b=document.createElement('button');b.id='langBtn';b.textContent='हिंदी / English';b.style.float='right';b.style.marginTop='-4px';b.onclick=()=>setLanguage(lang==='en'?'hi':'en');document.querySelector('header').appendChild(b)} 
+function newId(){const n=patients.reduce((m,p)=>Math.max(m,Number((p.id.match(/(\d+)$/)||[])[1])||0),0)+1;return 'HD-'+String(n).padStart(5,'0')}
+function val(id){return document.getElementById(id).value.trim()}
+document.getElementById('patientForm').addEventListener('submit',async e=>{e.preventDefault();const edit=val('editId');const old=patients.find(p=>p.id===edit);const p={id:edit||newId(),name:val('name'),age:val('age'),gender:val('gender'),phone:val('phone'),address:val('address'),complaint:val('complaint'),history:val('history'),generals:val('generals'),past:val('past'),investigations:val('investigations'),assessment:val('assessment'),medicine:val('medicine'),followup:val('followup'),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};await putPatient(p);await refresh();document.getElementById('formMessage').textContent=tr('Record saved on this device.','रिकॉर्ड इस डिवाइस में सेव हो गया।');resetForm();showTab('records')});
+function resetForm(){document.getElementById('patientForm').reset();document.getElementById('editId').value='';document.getElementById('formTitle').textContent=tr('New patient registration','नया मरीज पंजीकरण');document.getElementById('formMessage').textContent=''}
+function renderHome(){document.getElementById('totalCount').textContent=patients.length;const today=new Date().toISOString().slice(0,10);document.getElementById('dueCount').textContent=patients.filter(p=>p.followup===today).length;document.getElementById('recentList').innerHTML=patients.slice(0,5).map(p=>`<div class="patient"><div><strong>${esc(p.name)}</strong><span class="muted">${esc(p.id)} · ${esc(p.phone)}</span></div><button onclick="viewPatient('${p.id}')">${tr('Open','खोलें')}</button></div>`).join('')||`<div class="empty">${tr('No patients yet. Add your first patient.','अभी कोई मरीज नहीं है। पहला मरीज दर्ज करें।')}</div>`}
+function renderList(){const q=(document.getElementById('search').value||'').toLowerCase();const arr=patients.filter(p=>[p.name,p.id,p.phone].some(x=>(x||'').toLowerCase().includes(q)));document.getElementById('patientList').innerHTML=arr.map(p=>`<div class="patient"><div><strong>${esc(p.name)}</strong><span class="muted">${esc(p.id)} · ${esc(p.phone||'')}</span></div><button onclick="viewPatient('${p.id}')">${tr('View','देखें')}</button></div>`).join('')||`<div class="empty">${tr('No matching records','कोई रिकॉर्ड नहीं मिला')}</div>`}
+function viewPatient(id){const p=patients.find(x=>x.id===id);if(!p)return;document.getElementById('detailPanel').classList.remove('hidden');const fields=[['Age / उम्र',p.age],['Gender / लिंग',p.gender],['Mobile',p.phone],['Address / पता',p.address],['Chief complaint / मुख्य शिकायत',p.complaint],['Case history / केस हिस्ट्री',p.history],['Physical & mental generals',p.generals],['Past / family history',p.past],['Investigations / जांच',p.investigations],["Doctor's assessment",p.assessment],['Prescription / दवा',p.medicine],['Next follow-up',p.followup]];document.getElementById('patientDetail').innerHTML=`<h2>${esc(p.name)} <span class="pill">${esc(p.id)}</span></h2>${fields.map(([k,v])=>`<p><b>${esc(k)}</b><br>${esc(v||'—').replace(/\n/g,'<br>')}</p>`).join('')}<p class="muted">Last updated: ${new Date(p.updatedAt).toLocaleString()}</p><div class="actions"><button class="primary" onclick="editPatient('${p.id}')">${tr('Edit record','रिकॉर्ड बदलें')}</button><button onclick="printPatient('${p.id}')">${tr('Print / Save PDF','प्रिंट / PDF')}</button><button class="danger" onclick="removePatient('${p.id}')">${tr('Delete','डिलीट')}</button></div>`;document.getElementById('detailPanel').scrollIntoView({behavior:'smooth'})}
+function editPatient(id){const p=patients.find(x=>x.id===id);if(!p)return;showTab('add');Object.keys(p).forEach(k=>{const el=document.getElementById(k);if(el)el.value=p[k]??''});document.getElementById('editId').value=p.id;document.getElementById('formTitle').textContent=tr('Edit patient record','मरीज का रिकॉर्ड बदलें')}
+async function removePatient(id){if(!confirm(tr('Permanently delete this patient record?','क्या यह मरीज रिकॉर्ड स्थायी रूप से डिलीट करना है?')))return;await deletePatient(id);document.getElementById('detailPanel').classList.add('hidden');await refresh()}
+function printPatient(id){const p=patients.find(x=>x.id===id);const w=window.open('','_blank');if(!w){alert(tr('Allow pop-ups to print.','प्रिंट के लिए pop-up की अनुमति दें।'));return}const fields=['age','gender','phone','address','complaint','history','generals','past','investigations','assessment','medicine','followup'];w.document.write(`<html><head><title>${esc(p.name)} - ${esc(p.id)}</title><style>body{font:14px Arial;margin:28px}h1{color:#155e55}section{border-bottom:1px solid #ddd;padding:8px 0}b{display:block;margin-bottom:4px}</style></head><body><h1>Hahnemann Homoeo Dawakhana</h1><h2>${esc(p.name)} (${esc(p.id)})</h2>${fields.map(k=>`<section><b>${esc(k)}</b>${esc(p[k]||'—').replace(/\n/g,'<br>')}</section>`).join('')}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
+document.getElementById('search').addEventListener('input',renderList);
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'Hahnemann Case Manager',version:1,exportedAt:new Date().toISOString(),patients},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hahnemann-patient-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);document.getElementById('backupMessage').textContent=tr('Backup downloaded. Store it securely.','बैकअप डाउनलोड हो गया। इसे सुरक्षित रखें।')};
+document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.patients))throw Error('Invalid backup');if(!confirm(tr('Restore will merge records by Patient ID and overwrite matching IDs. Continue?','रिस्टोर में समान Patient ID वाले रिकॉर्ड बदल सकते हैं। जारी रखें?')))return;for(const p of data.patients){if(!p.id||!p.name)continue;await putPatient(p)}await refresh();document.getElementById('backupMessage').textContent=tr('Backup restored.','बैकअप रिस्टोर हो गया।')}catch(err){document.getElementById('backupMessage').textContent=tr('Could not read this backup file.','यह बैकअप फाइल पढ़ी नहीं जा सकी।')}e.target.value=''};
+async function refresh(){patients=await allPatients();renderHome();renderList()}
+(async()=>{try{db=await openDB();await refresh();languageToggle();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){alert('Could not open local database. Please use a current browser.')}})();
+</script>
+</body></html>
